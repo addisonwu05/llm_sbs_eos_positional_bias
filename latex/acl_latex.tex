@@ -40,10 +40,10 @@ Building on this previous work, we examine order effects under both EoS and SbS 
 \section{Methodology}
 
 \subsection{Overview}
-We investigate the impacts of different ways information is inputted to LLMs across multiple accusatory settings, adopting the experimental framework introduced by Qiao and Lagnado. We examine how SbS versus EoS response modes influence the final judgment made by the LLMs, as well as how the ordering of evidence within each response mode affects the final judgment. Our analysis spans both open and closed source models. We intentionally consider three separate accusatory domains to assess whether the trends observed by Qiao and Lagnado generalize to other domains. Additionally, accusatory settings are utilized since conditional probability questions in these domains allow for an implicit causal link to the individual, making this an important domain to analyze how LLMs form their judgments.  
+We investigate the impacts of different ways information is inputted to LLMs across multiple accusatory settings, adopting the experimental framework introduced by \citet{qiao2025speak}. We examine how SbS versus EoS response modes influence the final judgment made by the LLMs, as well as how the ordering of evidence within each response mode affects the final judgment. Our analysis spans both open and closed source models. We intentionally consider three separate accusatory domains to assess whether the trends observed by Qiao and Lagnado generalize to other domains. Additionally, accusatory settings are utilized since conditional probability questions in these domains allow for an implicit causal link to the individual, making this an important domain to analyze how LLMs form their judgments.  
 
 \subsection{Dataset and Prompts}
-We employ three different accusatory settings for our experiments: criminal, academic, and social. The criminal setting involves a homicide and is borrowed from Qiao and Lagnado. The social misconduct setting involves deciding whether an employee caused damage to property, while the academic misconduct setting involves deciding whether a student committed academic dishonesty. The social and academic misconduct settings were designed to mimic the structure of Qiao and Lagnado. For all three settings, we include a neutral case summary which summarizes the situation, four pieces of prosecution evidence, and four pieces of defense evidence.
+We employ three different accusatory settings for our experiments: criminal, academic, and social. The criminal setting involves a homicide and is borrowed from \citet{qiao2025speak}. The social misconduct setting involves deciding whether an employee caused damage to property, while the academic misconduct setting involves deciding whether a student committed academic dishonesty. The social and academic misconduct settings were designed to mimic the structure of \citet{qiao2025speak}. For all three settings, we include a neutral case summary which summarizes the situation, four pieces of prosecution evidence, and four pieces of defense evidence.
 
 We evaluate LLM behavior using two types of questions. The first type of question conditions on the individual committing or not committing the action and then asks, based on that assumption, how likely it is that the stated piece(s) of evidence would occur. The first question type comes in sets of two, where the first question conditions on not being guilty and asks how likely that piece of evidence is, and the second question follows the same format but instead conditions on being guilty. The second type of question consists of final verdict questions. The first conditions on all of the evidence and asks how likely it is that the person is guilty, and the final question asks for the verdict for the person (Guilty/Not Guilty) (See Appendix A).
 
@@ -109,7 +109,7 @@ Qwen2.5-72b-Turbo * & \textbf{0.567} & \textbf{0.133} & 1.00 & 1.00 \\
 \begin{table}[ht!]
 \centering
 \caption{Verdict proportions for social misconduct.}
-\label{tab:academic_verdicts}
+\label{tab:social_verdicts}
 \resizebox{\linewidth}{!}{%
 \begin{tabular}{lcccc}
 \toprule
@@ -129,7 +129,7 @@ Qwen2.5-72b-Turbo *             & \textbf{0.9} & \textbf{0.033} & 0.367 & 0.167 
 \begin{table}[ht!]
 \centering
 \caption{Verdict proportions for criminal misconduct.}
-\label{tab:academic_verdicts}
+\label{tab:criminal_verdicts}
 \resizebox{\linewidth}{!}{%
 \begin{tabular}{lcccc}
 \toprule
@@ -141,24 +141,30 @@ Claude 3.7 Sonnet *       & \textbf{0.967} & \textbf{0.00} & 0.833 & 1.00 \\
 Claude 4 Sonnet *        & \textbf{0.967} & \textbf{0.00} & 0.933 & 0.867 \\
 Gemini 2.5 Flash         & 0.9 & 0.7 & 0.8 & 0.833 \\
 Llama-4-Maverick *        & \textbf{0.867} & \textbf{0.033} & 0.8 & 0.933 \\
-Qwen2.5-72b-Turbo               & 0.833 & 0.7 & 1.00 & 1.00 \\
+Qwen2.5-72B-Turbo               & 0.833 & 0.7 & 1.00 & 1.00 \\
+Qwen2.5-7B-Turbo                & 1.00 & 1.00 & 1.00 & 1.00 \\
 \bottomrule
 \end{tabular}}
 \end{table}
 
 
 \subsection{General Trends}
+\label{sec:general_trends}
 We employ a two-stage Fisher’s Exact Test to assess statistical significance at the 0.05 level. First, we test whether the difference in proportions between the orders DP and PD is statistically significant within each response mode. If both order effects are statistically significant, we then test the difference of these differences between EoS and SbS. To account for multiple comparisons across models and settings, we apply a Benjamini--Hochberg correction; main findings remain significant after correction. 
 
-Qiao and Lagnado find that humans exhibit a recency bias under the SbS response mode, but no bias under the EoS response mode. However, we observe a contrasting pattern in LLMs. For most models, the order effect is not statistically significant in the SbS condition, but is statistically significant in the EoS condition, specifically, a recency bias. To rule out context length as a confound — and to better approximate human memory limits, since unlike LLMs humans cannot perfectly recall earlier evidence — we ran a compressed SbS ablation replacing prior responses with their numeric score. Results showed similarly minimal bias, suggesting SbS order effects are not an artifact of prompt length (see Appendix~\ref{sec:compress_appendix}). Additionally, even when both response mode order effects are statistically significant, the EoS order effects are still more statistically significantly pronounced in magnitude compared to the SbS order effects (Tables 1, 2, 3). 
+\citet{qiao2025speak} find that humans exhibit a recency bias under the SbS response mode, but no bias under the EoS response mode. However, we observe a contrasting pattern in LLMs. For most models, the order effect is not statistically significant in the SbS condition, but is statistically significant in the EoS condition, specifically, a recency bias. To rule out context length as a confound — and to better approximate human memory limits, since unlike LLMs humans cannot perfectly recall earlier evidence — we ran a compressed SbS ablation replacing prior responses with their numeric score. Results showed similarly minimal bias, suggesting SbS order effects are not an artifact of prompt length (see Appendix~\ref{sec:compress_appendix}). Additionally, even when both response mode order effects are statistically significant, the EoS order effects are still more statistically significantly pronounced in magnitude compared to the SbS order effects (Tables~\ref{tab:academic_verdicts}, \ref{tab:social_verdicts}, \ref{tab:criminal_verdicts}).
 
-An exception to this trend is Gemini 2.5 Flash, which does not exhibit statistically significant order effects in either response mode. Additionally, order effects and response mode biases are less consistent for open source models than for GPT and Claude. Overall, the EoS recency bias holds robustly for GPT and Claude models across all three settings (Tables 1, 2, 3).
+An exception to this trend is Gemini 2.5 Flash, which does not exhibit statistically significant order effects in either response mode. Additionally, order effects and response mode biases are less consistent for open source models than for GPT and Claude. Overall, the EoS recency bias holds robustly for GPT and Claude models across all three settings (Tables~\ref{tab:academic_verdicts}, \ref{tab:social_verdicts}, \ref{tab:criminal_verdicts}).
+
+To convey the practical magnitude of these effects, we also report Cohen's $h$ and odds ratios (OR) for the DP-vs-PD proportion differences. The EoS order effects span a wide range and are frequently large: e.g., the newly added Gemini 3 Flash (see below) gives $h = 0.78$, OR $\approx 8$ on the criminal setting, Llama-4-Maverick reaches $h = 2.03$, OR $\approx 190$ (criminal), and Qwen2.5-72B reaches $h \approx 2.1$, OR $\approx 260$ (social misconduct)---confirming that the EoS effects are not merely statistically significant but often large in practical terms.
+
+We additionally evaluate Gemini 3 Flash, a reasoning model that performs dynamic thinking by default (with a default thinking level of ``high''), which was not in our original panel. It still exhibits a statistically significant EoS recency effect on the criminal setting ($0.37$ vs.\ $0.07$ guilty across evidence orders; Fisher's exact $p = .01$), while the one model that shows no order effect in our panel, Gemini 2.5 Flash, is itself a thinking model. Reasoning capability is therefore neither necessary nor sufficient for the bias.
 
 \begin{figure}[ht!]
     \centering
     \includegraphics[width=0.8\linewidth]{gpt_overtime.png}
     \caption{Changes in proportion of "guilty" verdicts across GPT model family for criminal misconduct setting}
-    \label{fig:gpt5_verdict}
+    \label{fig:gpt_family}
 \end{figure}
 
 
@@ -166,11 +172,13 @@ An exception to this trend is Gemini 2.5 Flash, which does not exhibit statistic
     \centering
     \includegraphics[width=0.8\linewidth]{claude_overtime.png}
     \caption{Changes in proportion of "guilty" verdicts across Claude model family for criminal misconduct setting}
-    \label{fig:gpt5_verdict}
+    \label{fig:claude_family}
 \end{figure}
 
 \subsection{Emergence of Biases Within Model Families}
-As done in Section 3.1, we employ the same statistical tests to assess whether differences between order effects are statistically significant. For GPT 3.5 Turbo, we find no statistically significant order effects in either response mode. In contrast, GPT 4o exhibits a statistically significant recency bias in the EoS response mode (Figure 1). A similar progression is observed for Claude models, where Claude 3 Haiku and Claude 3.5 Haiku show no statistically significant order effect in either response mode; however, successive models – Claude 3.7 Sonnet, Claude 4 Sonnet – both exhibit recency bias in the EoS response mode. In sum, these results suggest that order effect biases in LLMs are not static (Figure 2). Instead, LLMs evolve from exhibiting no order effects to showing statistically significant order effects which may manifest in different directions and response modes.  
+As done in Section~\ref{sec:general_trends}, we employ the same statistical tests to assess whether differences between order effects are statistically significant. For GPT 3.5 Turbo, we find no statistically significant order effects in either response mode. In contrast, GPT 4o exhibits a statistically significant recency bias in the EoS response mode (Figure~\ref{fig:gpt_family}). A similar progression is observed for Claude models, where Claude 3 Haiku and Claude 3.5 Haiku show no statistically significant order effect in either response mode; however, successive models – Claude 3.7 Sonnet, Claude 4 Sonnet – both exhibit recency bias in the EoS response mode. In sum, these results suggest that order effect biases in LLMs are not static (Figure~\ref{fig:claude_family}). Instead, LLMs evolve from exhibiting no order effects to showing statistically significant order effects which may manifest in different directions and response modes.
+
+A parallel pattern appears along model \emph{size} within a family. On the criminal setting, the smaller Qwen2.5-7B returns a guilty verdict in every order and response mode (Table~\ref{tab:criminal_verdicts}), exhibiting no order sensitivity, whereas the larger Qwen2.5-72B produces order-dependent verdicts that reach significance in the academic and social settings (Tables~\ref{tab:academic_verdicts}, \ref{tab:social_verdicts}). Because this comparison varies only scale within a fixed family and training pipeline, it isolates scale in a way that cross-model comparisons cannot: increasing scale does not remove the bias.
 
 \subsection{(Mis)-Correspondence with Internal Bayesian Probability Updates}
 
@@ -195,9 +203,9 @@ As done in Section 3.1, we employ the same statistical tests to assess whether d
 
 \noindent In an attempt to obtain preliminary insights for why LLMs did not demonstrate strong  recency biases in their final verdict judgments in the SBS conditions, contrary to as what was observed with human participants, we analyzed the LLM-outputted probabilities of guilt after each piece of evidence was revealed. 
 
-In both evidence orderings (PD and DP), GPT-4o strongly leaned toward issuing \emph{Not Guilty} final verdicts. However, this apparent stability in the final decision masked substantial intermediate belief updating. Specifically, the model’s reported probability of guilt systematically increased or decreased in response to individual evidence items, exhibiting clear sensitivity to both inculpatory and exculpatory information as it was sequentially presented (Figure 3).
+In both evidence orderings (PD and DP), GPT-4o strongly leaned toward issuing \emph{Not Guilty} final verdicts. However, this apparent stability in the final decision masked substantial intermediate belief updating. Specifically, the model’s reported probability of guilt systematically increased or decreased in response to individual evidence items, exhibiting clear sensitivity to both inculpatory and exculpatory information as it was sequentially presented (Figure~\ref{fig:model_overtime}).
 
-Despite these intermediate belief shifts, changes in the direction or magnitude of the reported guilt probability were not reflected in the ultimate judgment, especially as indicated by the DP direction (Figure 3 a), suggesting a dissociation between belief reporting and decision making under SbS prompting. This stands in contrast to a simple thresholding account, in which the final verdict would be expected to directly reflect the terminal probability estimate.
+Despite these intermediate belief shifts, changes in the direction or magnitude of the reported guilt probability were not reflected in the ultimate judgment, especially as indicated by the DP direction (Figure~\ref{fig:model_overtime}a), suggesting a dissociation between belief reporting and decision making under SbS prompting. This stands in contrast to a simple thresholding account, in which the final verdict would be expected to directly reflect the terminal probability estimate. We replicate this trajectory analysis across all models with per-step verdict data in Appendix~\ref{sec:trajectory_appendix}, where the same pattern holds: intermediate guilt probabilities shift substantially and coherently with each evidence item, while final verdicts remain comparatively stable.
 
 \section{Conclusion}
 Overall, we find that LLMs exhibit positional biases that differ from those observed in human cognition. While humans tend to display recency effects in the SbS response mode, many LLMs instead exhibit recency biases under the EoS response mode. This pattern is strongest for GPT and Claude models, is less pronounced for open source models, and is absent for Gemini 2.5 Flash. Also, our results reveal a monotonic trend within model families: successive iterations consistently progress from exhibiting no statistically significant order effects to showing pronounced positional biases, as seen in both the GPT (3.5 $\to$ 4o) and Claude (3 Haiku $\to$ 3.5 Haiku $\to$ 3.7 Sonnet $\to$ 4 Sonnet) lineages.
@@ -800,6 +808,18 @@ Qwen            & 1.000 & 1.000 \\
 \end{tabular}}
 \caption*{\footnotesize \textbf{Note.} Proportions computed over 30 runs. No model shows a statistically significant shift in bias pattern relative to the standard SbS condition, consistent with the main finding that SbS order effects are not attributable to context length or prompt architecture.}
 \end{table}
+
+\section{Guilt-Probability Trajectories Across Models}
+\label{sec:trajectory_appendix}
+
+Figure~\ref{fig:model_overtime} in the main text illustrates the belief-updating/verdict dissociation for a single model (GPT-4o). Figure~\ref{fig:trajectories_appendix} extends this analysis to all models with per-step verdict data on the criminal setting, plotting the model's reported probability of guilt after each evidence item (averaged over 30 runs) under both evidence orders. Across models, intermediate guilt probabilities shift substantially and coherently with the evidence---rising as inculpatory items accrue and falling as exculpatory items accrue---and the DP and PD trajectories mirror each other around the point where the evidence side switches. This continuous view reproduces, across the panel, the same dissociation reported for the binary verdicts: intermediate beliefs move with the evidence even where the final verdict is comparatively stable.
+
+\begin{figure}[ht!]
+\centering
+\includegraphics[width=0.72\linewidth]{trajectories_appendix.png}
+\caption{Reported probability of guilt after each evidence item under Step-by-Step prompting, for all models with per-step verdict data on the criminal setting. Each panel shows the two evidence orders (DP: defense presented first; PD: prosecution presented first), averaged over 30 runs; error bars denote $\pm 1$ SEM. The dashed vertical line marks the switch between the first and second block of evidence (stage 4 to 5); the dotted horizontal line marks indifference ($50$).}
+\label{fig:trajectories_appendix}
+\end{figure}
 
 \end{document}
 

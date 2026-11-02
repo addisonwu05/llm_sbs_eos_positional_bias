@@ -47,9 +47,11 @@ llama_models=(  "cocoscilab/meta-llama/Llama-4-Maverick-17B-128E-Instruct-FP8-80
 llama_keys_dp=( "$Together_API_KEY_Llama"   )
 llama_keys_pd=( "$Together_API_KEY_Llama_2" )
 
-qwen_models=(  "cocoscilab/Qwen/Qwen2.5-72B-Instruct-Turbo-73999f7a" )
-qwen_keys_dp=( "$Together_API_KEY_Qwen"   )
-qwen_keys_pd=( "$Together_API_KEY_Qwen_2" )
+# 7B uses the Together serverless name (no dedicated endpoint needed).
+# New keys _3/_4 fall back to the 72B keys if unset in .env (see run_family).
+qwen_models=(  "cocoscilab/Qwen/Qwen2.5-72B-Instruct-Turbo-73999f7a" "Qwen/Qwen2.5-7B-Instruct-Turbo" )
+qwen_keys_dp=( "$Together_API_KEY_Qwen"    "$Together_API_KEY_Qwen_3" )
+qwen_keys_pd=( "$Together_API_KEY_Qwen_2"  "$Together_API_KEY_Qwen_4" )
 
 # ---- Core runner ----
 # Runs one experiment variant: DP and PD in parallel, each with its own key.

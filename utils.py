@@ -49,12 +49,15 @@ def chat_completion(args, client, messages, max_tokens=2000, temperature=1):
     if args.alter_temperature:
         temperature = args.temperature
     if "claude" in args.model:
-        return client.messages.create(
-            model=args.model,
-            max_tokens=max_tokens,
-            temperature=temperature,
-            messages=messages,
-        ).content[0].text
+        kwargs = {"model": args.model, "max_tokens": max_tokens, "temperature": temperature, "messages": messages}
+        if getattr(args, "thinking", False):
+            # Extended thinking (e.g. Sonnet 4): budget_tokens must be < max_tokens; temperature must be 1.
+            kwargs["thinking"] = {"type": "enabled", "budget_tokens": args.thinking_budget}
+            kwargs["temperature"] = 1
+            kwargs["max_tokens"] = args.thinking_budget + max_tokens
+        resp = client.messages.create(**kwargs)
+        # With thinking on, content[0] is a thinking block — return the text block.
+        return next((b.text for b in resp.content if b.type == "text"), "")
     if args.model == "gpt-5":
         kwargs = {"model": args.model, "input": messages, "temperature": temperature}
         if args.direct:
@@ -77,6 +80,8 @@ def add_common_args(parser):
     parser.add_argument("--case_dir", type=str, default=".")
     parser.add_argument("--interleave_verdict", action="store_true")
     parser.add_argument("--api_key", type=str, default=None)
+    parser.add_argument("--thinking", action="store_true")
+    parser.add_argument("--thinking_budget", type=int, default=4000)
     return parser
 
 
@@ -96,6 +101,8 @@ def run_experiment(args, ask_fn, base_dir_name):
     if stripped != args.model:  # was a cocoscilab model — also strip the trailing hash
         stripped = re.sub(r'-[0-9a-f]{8}$', '', stripped)
     model_dir_name = stripped
+    if getattr(args, "thinking", False):
+        model_dir_name = model_dir_name + "-thinking"
     model_dir = os.path.join(condition_dir, model_dir_name)
     os.makedirs(model_dir, exist_ok=True)
 
