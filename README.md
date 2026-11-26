@@ -2,7 +2,7 @@
 
 **EMNLP 2026 Findings** · ICBINB @ ICLR 2026 (Entropic Award, Top 3 Paper)
 
-[![arXiv](https://img.shields.io/badge/arXiv-2608.12387-b31b1b?logo=arxiv&logoColor=white)](https://arxiv.org/abs/2608.12387)
+[![Paper](https://img.shields.io/badge/paper-A42C25?style=for-the-badge&logo=arxiv&logoColor=white)](https://arxiv.org/abs/2608.12387)
 
 [Jasin Cekinmez](https://jasincekinmez.github.io/)\*, [Addison J. Wu](https://addisonwu05.github.io/)\*, [Thomas L. Griffiths](https://cocosci.princeton.edu/tom/index.php)
 
